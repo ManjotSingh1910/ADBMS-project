@@ -1,0 +1,32 @@
+version: '3.9'
+services:
+  # Backend using in-memory H2 for local runs
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vehiclerental-backend-h2
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: h2
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      APP_JWT_SECRET: VehicleRentalJwtSecretKey2024VehicleRentalJwtSecretKey2024VehicleRentalJwtSecretKey2024
+      APP_JWT_EXPIRATION: 86400000
+    ports:
+      - "8080:8080"
+    # No custom healthcheck (curl not available in JRE image)
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vehiclerental-frontend-h2
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+networks:
+  default:
+    driver: bridge
